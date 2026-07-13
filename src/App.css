@@ -1,0 +1,85 @@
+@font-face {
+    font-family: "vazir";
+    src: url("../fonts/Vazir/Vazir-Medium.ttf");
+}
+
+body {
+    font-family: "vazir";
+}
+
+.boxes {
+    display: flex;
+    position: relative;
+    place-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: "vazir";
+    padding: 50px;
+}
+
+.boxes .box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: right;
+    flex-grow: 1;
+    min-width: 200px;
+    height: 200px;
+    color: black;
+    backdrop-filter: blur(12px);
+    padding: 10px;
+    border-radius: 10px;
+    overflow: auto;
+    box-shadow: 0px 0px 6px lightgray;
+    transition: 0.25s;
+}
+
+.boxes .box:hover {
+    transform : scale(1.01);
+}
+
+#box1 div,
+#box2 div,
+#box3 div,
+#box4 div {
+    padding: 8px;
+    margin: 4px;
+    border-radius: 6px;
+    cursor: grab;
+}
+
+button {
+    height: 100%;
+}
+
+.edit-modal {
+    position: fixed;
+    inset: 0;
+    display: none;
+    /* opacity: 0;
+    display: none; */
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(100px);
+    flex-direction: column;
+}
+
+.dropBox {
+    background-color: rgb(244, 244, 244) !important;
+    border: 3px dotted gray;
+}
+
+.badge{
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: red;
+    width: 15px;
+    height: 15px;
+    margin: 10px;
+    border-radius: 100%;
+    font-size: 5px;
+    text-align: center;
+    color: white;
+}

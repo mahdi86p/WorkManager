@@ -1,0 +1,194 @@
+{/* تودو های انجام نشده */ }
+<Card
+    sx={{ maxWidth: 345 }}
+    className="box"
+>
+    <CardContent>
+        <Typography
+            gutterBottom
+            variant="h5"
+        >
+            {Resource.PENDING}
+        </Typography>
+        <Typography
+            component="div"
+            variant="body2"
+            sx={{
+                color: 'text.secondary',
+                minHeight: '99px'
+            }}
+            onDragOver={allowDrop}
+            onDrop={(e) => dropHandler(e, Resource.PENDING)}>
+            {todos.map((todo) => (
+                todo.status == Resource.PENDING &&
+                <div className="flex items-center justify-between">
+                    <div>
+                        <DeleteIcon
+                            fontSize="inherit"
+                            className={"transition hover:text-red-600"}
+                            onClick={() => {
+                                setOpenSubmitDeleteModal(true)
+                                setDeleteIdTodo(todo.id)
+                            }}
+                        >
+                        </DeleteIcon>
+                        <EditIcon
+                            fontSize="inherit"
+                            className={"transition hover:text-green-600"}
+                            onClick={() => openEdit(todo)}
+                        >
+                        </EditIcon>
+                    </div>
+                    <div
+                        key={todo.id}
+                        id={todo.id}
+                        className={""}
+                        draggable={true}
+                        title={todo.status}
+                        onDragStart={(e) => dragStartHandler(e, todo.id, todo.status)}>
+                        {todo.todo}
+                    </div>
+                </div>
+            ))}
+        </Typography>
+        <Badge
+            badgeContent={
+                todos.filter(todo => todo.status === Resource.PENDING).length
+            }
+            color="error"
+            sx={{
+                position: "absolute",
+                top: 15,
+                right: 15
+            }}
+            title={"تعداد تودو های انجام نشده"}
+        />
+    </CardContent>
+</Card>
+
+
+<Card
+    sx={{ maxWidth: 345 }}
+    className="box">
+    <CardContent>
+        <Typography
+            gutterBottom
+                variant="h5"
+            component="div">
+            {Resource.COMPLETED}
+        </Typography>
+        <Typography
+            component="div"
+            variant="body2"
+            sx={{ color: 'text.secondary', minHeight: '99px' }}
+            onDragOver={allowDrop}
+            onDrop={(e) => dropHandler(e, Resource.COMPLETED)}>
+            {todos.map((todo) => (
+                todo.status == Resource.COMPLETED &&
+                <div className="flex items-center justify-between">
+                    <div>
+                        <DeleteIcon
+                            fontSize="inherit"
+                            className={"transition hover:text-red-600"}
+                            onClick={() => {
+                                setOpenSubmitDeleteModal(true)
+                                setDeleteIdTodo(todo.id)
+                            }}
+                        ></DeleteIcon>
+                        <EditIcon
+                            fontSize="inherit"
+                            className={"transition hover:text-green-600"}
+                            onClick={() => openEdit(todo)}
+                        />
+                                </div>
+                        <div
+                            key={todo.id}
+                            id={todo.id}
+                            className={""}
+                            draggable={true}
+                            title={todo.status}
+                            onDragStart={(e) => dragStartHandler(e, todo.id, todo.status)}>
+                            {todo.todo}
+                        </div>
+                    </div>
+                ))}
+            </Typography>
+            <Badge
+                badgeContent={
+                    todos.filter(todo => todo.status === Resource.COMPLETED).length
+                }
+                color="warning"
+                sx={{
+                    position: "absolute",
+                    top: 15,
+                    right: 15
+                }}
+                        title={"تعداد تودو های تمام شده"}
+                    />
+                </CardContent>
+            </Card>
+
+
+                        <Card
+                sx={{ maxWidth: 345 }}
+                className="box">
+                <CardContent>
+                    <Typography
+                        gutterBottom
+                        variant="h5"
+                        component="div">
+                        {Resource.UNDTERMINED}
+                    </Typography>
+                    <Typography
+                        component="div"
+                        variant="body2"
+                        sx={{
+                            color: 'text.secondary',
+                            minHeight: '99px'
+                        }}
+                        onDragOver={allowDrop}
+                        onDrop={(e) => dropHandler(e, Resource.UNDTERMINED)}>
+                        {todos.map((todo) => (
+                            (todo.status == "" || todo.status == Resource.UNDTERMINED) &&
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <DeleteIcon
+                                        fontSize="inherit"
+                                        className={"transition hover:text-red-600"}
+                                        onClick={() => {
+                                            setOpenSubmitDeleteModal(true)
+                                            setDeleteIdTodo(todo.id)
+                                        }}
+                                    />
+                                    <EditIcon
+                                        fontSize="inherit"
+                                        className={"transition hover:text-green-600"}
+                                        onClick={() => openEdit(todo)}
+                                    />
+                                </div>
+                                <div
+                                    key={todo.id}
+                                    id={todo.id}
+                                    className={""}
+                                    draggable={true}
+                                    title={todo.status}
+                                    onDragStart={(e) => dragStartHandler(e, todo.id, todo.status)}>
+                                    {todo.todo}
+                                </div>
+                            </div>
+                        ))}
+                    </Typography>
+                    <Badge
+                        badgeContent={
+                            todos.filter(todo => todo.status == Resource.UNDTERMINED).length
+                        }
+                        color="primary"
+                        title={`تعداد تودو های ${Resource.UNDTERMINED}`}
+                        sx={{
+                            position: "absolute",
+                            top: 15,
+                            right: 15
+                        }}
+                    />
+                </CardContent>
+            </Card>
