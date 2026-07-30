@@ -24,8 +24,6 @@ body {
     align-items: center;
     text-align: right;
     flex-grow: 1;
-    min-width: 200px;
-    height: 200px;
     color: black;
     backdrop-filter: blur(12px);
     padding: 10px;

@@ -1,20 +1,84 @@
 import './App.css';
 import { Routes, Route, BrowserRouter } from "react-router-dom";
+
 import HomePage from "./pages/homePage/HomePage"
 import HistoryPage from "./pages/historyPage/HistoryPage"
-import { ThemeProvider } from '@mui/material/styles';
-import theme from "./theme";
+import TodoPage from './pages/todoPage/TodoPage';
+import Undefind from './pages/undefind/Undefind';
+
+import { createTheme, ThemeProvider } from '@mui/material/styles';
+import { CacheProvider } from "@emotion/react";
+import createCache from "@emotion/cache"
+import { prefixer } from 'stylis';
+import rtlPlugin from 'stylis-plugin-rtl';
+
+const cacheRtl = createCache({
+  key: 'muirtl',
+  stylisPlugins: [prefixer, rtlPlugin],
+});
+
+const theme = createTheme({
+  typography: {
+    // تنظیم فونت اصلی برای تمام کامپوننت‌ها
+    fontFamily: 'vazir, Arial, sans-serif',
+  },
+  components: {
+    // در صورت نیاز به سفارشی‌سازی خاص‌تر برای Inputها
+    MuiTextField: {
+      defaultProps: {
+        // راست‌چین کردن پیش‌فرض اینپوت‌ها برای زبان فارسی
+        dir: 'rtl',
+      },
+    },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
+          // رنگ بردر در حالت عادی
+          '& fieldset': {
+            borderColor: '',
+          },
+          // رنگ بردر در حالت هاور
+          '&:hover fieldset': {
+            borderColor: '#000000',
+          },
+          // رنگ بردر در حالت فوکوس
+          '&.Mui-focused fieldset': {
+            borderColor: '#000000',
+          },
+        },
+      },
+      MuiInputLabel: {
+        styleOverrides: {
+          root: {
+            fontFamily: 'vazir, Arial, sans-serif',
+          },
+        },
+      },
+      MuiOutlinedInput: {
+        styleOverrides: {
+          root: {
+            fontFamily: 'vazir, Arial, sans-serif',
+          },
+        },
+      },
+    },
+  }
+});
 
 function App() {
   return (
-    <ThemeProvider theme={theme}>
-      <BrowserRouter>
-        <Routes>
-          <Route path='/' element={<HomePage />}></Route>
-          <Route path='/history' element={<HistoryPage />}></Route>
-        </Routes>
-      </BrowserRouter>
-    </ThemeProvider>
+    <CacheProvider value={cacheRtl}>
+      <ThemeProvider theme={theme}>
+        <BrowserRouter>
+          <Routes>
+            <Route path='/' element={<HomePage />}></Route>
+            <Route path='/history' element={<HistoryPage />}></Route>
+            <Route path="/todos/:todoId" element={<TodoPage />}></Route>
+            <Route path='*' element={<Undefind />}></Route>
+          </Routes>
+        </BrowserRouter>
+      </ThemeProvider>
+    </CacheProvider>
   )
 }
 

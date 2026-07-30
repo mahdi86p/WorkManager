@@ -2,11 +2,7 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react"
 // createApi : create Api slice
 // fetchBaseQuery : fetch on rtkQuery
 
-export interface TodoItem {
-    id: string;
-    todo: string;
-    status: string;
-}
+import type { TodoItem } from "../types";
 
 // todosApi : create All todos Api
 export const todosApi = createApi({
@@ -15,13 +11,22 @@ export const todosApi = createApi({
     baseQuery: fetchBaseQuery({
         baseUrl: "http://localhost:3001",
     }),
+    // json address
 
-    // on every Todos Update get Todos again.
+    tagTypes: ["Todos"],
+    // برای ابطال داده های قدیمی
 
     endpoints: (build) => ({
-        getTodos: build.query<TodoItem[], void>({
-            query: () => "/todos"
+        getTodo: build.query<TodoItem, string>({
+            query: (id) => `todos/${id}`
         }),
+        // گرفتن یک تودو با آیدی با کویری و خواندن اطلاعات
+
+        getTodos: build.query<TodoItem[], void>({
+            query: () => "/todos",
+            providesTags: ["Todos"],
+        }),
+        // گرفتن همه تودو ها
 
         createTodo: build.mutation<TodoItem, TodoItem>({
             query: (todoData) => ({
@@ -29,21 +34,9 @@ export const todosApi = createApi({
                 method: "POST",
                 body: todoData,
             }),
-
-            async onQueryStarted(todoData, { dispatch, queryFulfilled }) {
-                const patchResult = dispatch(
-                    todosApi.util.updateQueryData("getTodos", undefined, (draft) => {
-                        draft.push(todoData)
-                    })
-                )
-
-                try {
-                    await queryFulfilled;
-                } catch {
-                    patchResult.undo();
-                }
-            }
+            invalidatesTags: ["Todos"],
         }),
+        // ساخت تودو و دوباره گرفتن اطلاعات با invalidatesTags
 
         updateTodo: build.mutation<TodoItem, TodoItem>({
             query: (todoItem) => ({
@@ -51,50 +44,26 @@ export const todosApi = createApi({
                 method: "PUT",
                 body: todoItem,
             }),
-            async onQueryStarted(todoItem, { dispatch, queryFulfilled }) {
-                const patchResult = dispatch(
-                    todosApi.util.updateQueryData('getTodos', undefined, (draft) => {
-                        const item = draft.find((todo) => todo.id === todoItem.id);
-                        if (item) {
-                            item.todo = todoItem.todo;
-                            item.status = todoItem.status;
-                        }
-                    }),
-                )
-                try {
-                    await queryFulfilled
-                } catch {
-                    patchResult.undo()
-                }
-            },
+            invalidatesTags: ["Todos"]
         }),
+        // دو اطلاعات اولی خروجی سرور دومی تودوی ویرایش شده
+        // آپدیت تودو و دوباره گرفتن اطلاعات با invalidatesTags
 
         deleteTodo: build.mutation<void, string>({
             query: (id) => ({
                 url: `todos/${id}`,
                 method: "DELETE"
             }),
-            async onQueryStarted(id, { dispatch, queryFulfilled }) {
-                const patchResult = dispatch(
-                    todosApi.util.updateQueryData("getTodos", undefined, (draft) => {
-                        const index = draft.findIndex((item) => item.id === id);
-                        if (index !== -1) {
-                            draft.splice(index, 1);
-                        }
-                    })
-                );
-
-                try {
-                    await queryFulfilled;
-                } catch {
-                    patchResult.undo();
-                }
-            },
+            invalidatesTags: ["Todos"]
         })
+
+        // حذف تودو با id 
+        // حذف تودو و دوباره گرفتن اطلاعات با invalidatesTags
     })
 })
 
 export const {
+    useGetTodoQuery,
     useGetTodosQuery,
     useCreateTodoMutation,
     useUpdateTodoMutation,

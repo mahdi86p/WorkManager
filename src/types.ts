@@ -9,6 +9,9 @@ interface TodoItem {
     id: string;
     todo: string;
     status: string;
+    description?: string;
+    priority?:string;
+    deadLine?: string;
 }
 
 

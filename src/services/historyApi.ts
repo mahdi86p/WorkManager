@@ -29,6 +29,7 @@ export const historyApi = createApi({
             invalidatesTags: ["History"]
         })
         // create history api
+        // mutation for Create Update 
     })
 })
 
@@ -38,4 +39,4 @@ export const {
 } = historyApi;
 
 // use create history with mutation
-// use get history api
+// use get history with query

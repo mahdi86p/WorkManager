@@ -3,6 +3,7 @@ import {
 } from "@mui/material";
 import Header from "../../components/Header/Header";
 import { useGetHistoryQuery } from "../../services/historyApi"
+import Loading from "../../components/Loading/Loading";
 
 function HistoryPage() {
     const { data, isLoading, isError } = useGetHistoryQuery();
@@ -10,13 +11,13 @@ function HistoryPage() {
     // get history from server
 
     return (
-        <div dir="rtl">
+        <div>
             <Header />
-            {isLoading && <div>در حال دریافت داده از سرور ...</div>}
-            {isError && <div>خطا در دریافت داده از سرور</div>}
+            {isLoading && <Loading />}
+            {isError && <div className="flex h-screen w-full justify-center items-center absolute">خطا در دریافت داده از سرور</div>}
             {/* state managment */}
 
-            <TableContainer component={Paper} className="shadow-lg rounded-lg mt-18">
+            <TableContainer component={Paper} className="shadow-lg rounded-lg">
                 <Table>
                     <TableHead className="bg-gray-100">
                         <TableRow>
@@ -30,7 +31,7 @@ function HistoryPage() {
                                 key={index}
                                 className="transition-colors hover:bg-gray-200"
                             >
-                                <TableCell align="right">{item.desc}</TableCell>
+                                <TableCell>{item.desc}</TableCell>
                                 <TableCell align="center"
                                     className={`font-mono`}>{item.work}</TableCell>
                             </TableRow>
