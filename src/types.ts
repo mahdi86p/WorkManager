@@ -6,7 +6,7 @@ interface HistoryItem {
 }
 
 interface TodoItem {
-    id: string;
+    id?: string;
     todo: string;
     status: string;
     description?: string;

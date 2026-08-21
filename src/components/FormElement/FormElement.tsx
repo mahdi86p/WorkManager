@@ -2,51 +2,59 @@
 
 import { Select, InputLabel, MenuItem, FormControl, TextField } from "@mui/material";
 
-// واسط بین DatePicker , Select , AutoComplete به فرم
-import { Controller, type Control } from "react-hook-form";
+// واسط بین DatePicker , Select , AutoComplete به react hook form
+import { Controller, type Control, type FieldValues } from "react-hook-form";
 
 // types
-type FormValues = {
-    name: string;
-}
-
 type Option = {
     value: string;
 }
 
-type FormElementType = {
+// Form Element Type
+// FieldValues : base type of all data in form
+type FormElementType<T extends FieldValues> = { // معتبر باشد نه غیره 
     type: "select" | "text";
     options?: Array<Option>;
-    defaultValue?: string;
     label: string;
     formClass?: string;
     register?: string;
-    name?: string;
-    control: Control<FormValues>;
+    name: string;
+    control?: Control<T>; // control type ( import from useform )
     error?: boolean;
     helperText?: string;
     fieldKey: string;
 }
 
-function FormElement({ type, options, label, formClass, fieldKey, name, control , defaultValue }: FormElementType) {
+function FormElement<T extends FieldValues>({
+    type,
+    options,
+    label,
+    formClass,
+    fieldKey,
+    name, // For React Hook Form
+    control, // All information About Form
+}: FormElementType<T>) {
     return (
         <Controller
             name={name}
             control={control}
-            render={({ field, fieldState: { error } }) => (
+            render={({ field, fieldState: { error } /* zod error */ }) => (
                 <>
                     {type === "select" && (
-                        <FormControl fullWidth key={fieldKey} error={!!error}>
-                            <InputLabel id={`${fieldKey}-lable`}>{label}</InputLabel>
+                        <FormControl fullWidth key={fieldKey} error={!!error}> {/* error = error || undefind */}
+                            <InputLabel id={`${fieldKey}-label`}>{label}</InputLabel>
                             <Select
                                 {...field}
-                                // وصل کردن select به form
+                                // managment for value , onChange , onBlur , name , ref
                                 label={label}
                                 className={formClass}
                                 labelId={`${fieldKey}-label`}
-                                defaultValue={defaultValue}
                                 // وصل کردن به لیبل select
                             >
+                                {/* اگر key نگذاریم در ری اکت 
+                                Each child in a list should have a unique "key" prop.
+                                برمیگردد زیرا نمیداند هر کدام آینم کدام است
+                                */}
                                 {options?.map((option: Option) => (
                                     <MenuItem
                                         key={option.value}
@@ -61,10 +69,10 @@ function FormElement({ type, options, label, formClass, fieldKey, name, control 
                     {type === "text" && (
                         <TextField
                             {...field}
-                            // وصل کردن textfield به فرم
+                            // * وصل کردن textfield به فرم
                             key={fieldKey}
+                            // key در اینجا کاربردی ندارد و باید حذف شود
                             className={formClass}
-                            value={field.value || defaultValue}
                             fullWidth
                             label={label}
                             error={!!error}

@@ -1,46 +1,73 @@
+// import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
+import { Button, ButtonGroup, Tooltip } from '@mui/material';
 import { Link, useLocation } from "react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import ErrorBoundary from '../ErrorBoundary/ErrorBoundary';
 
 function Header() {
     const location = useLocation()
-    const [headerPadding, setHeaderPadding] = useState("p-4");
+    const [isScrolled, setIsScrolled] = useState(false);
+    const pathName = location.pathname
 
-    window.addEventListener("load", () => {
-        if (window.scrollY > 0) {
-            setHeaderPadding("p-2")
+    useEffect(() => {
+        const handleScroll = () => {
+            setIsScrolled(window.scrollY > 10)
         }
 
-        else {
-            setHeaderPadding("p-4")
-        }
-    })
-
-    window.addEventListener("scroll", () => {
-        if (window.scrollY > 0) {
-            setHeaderPadding("p-2")
-        }
-
-        else {
-            setHeaderPadding("p-4")
-        }
-    })
+        window.addEventListener("scroll", handleScroll)
+        return () => window.removeEventListener("scroll", handleScroll);
+    }, [])
 
     return (
-        <div className={`flex text-center justify-between items-center bg-white ${headerPadding} transition-all text-black sticky w-full top-0 right-0 left-0 z-10 shadow`}>
-            <div className="flex gap-5">
-                <Link to="/" className={location.pathname == "/" ? "bg-gray-100 p-3 rounded-md" : "p-3"}>
-                    صفحه اصلی
-                </Link>
+        <ErrorBoundary>
+            <div
+                className={`flex text-center justify-between items-center backdrop-blur-sm px-2 transition-all ${isScrolled ? "py-2" : "py-4"} linear text-black shadow-b shadow-gray-300 sticky w-full top-0 right-0 left-0 z-10`}
+            >
+                <ButtonGroup className="flex group border-none shadow">
+                    <Button
+                        to="/"
+                        component={Link}
+                        sx={{
+                            padding: 1.5,
+                            bgcolor: "white",
+                            color: "black",
+                            border: "0px",
+                            fontSize: "2xl",
+                            ...(pathName == "/" && {
+                                bgcolor: "black",
+                                color: "white"
+                            }),
+                        }}
+                    >
+                        صفحه اصلی
+                    </Button>
 
-                <Link to="/history" className={location.pathname == "/history" ? "bg-gray-100 p-3 rounded-md" : "p-3"}>
-                    تاریخچه کار ها
-                </Link>
-            </div>
+                    <Button
+                        to="/history"
+                        component={Link}
+                        sx={{
+                            padding: 1.5,
+                            bgcolor: "white",
+                            color: "black",
+                            border: "0px",
+                            fontSize: "2",
+                            ...(pathName == "/history" && {
+                                bgcolor: "black",
+                                color: "white"
+                            }),
+                        }}
+                    >
+                        تاریخچه کار ها
+                    </Button>
+                </ButtonGroup>
 
-            <div className="font-bold">
-                سیستم مدیریت کار ها🧾
-            </div>
-        </div>
+                <Tooltip title={"رفتن به پروفایل"}>
+                    <Link to={"/profile"}>
+                        مهدی پورحسن
+                    </Link>
+                </Tooltip>
+            </div >
+        </ErrorBoundary >
     )
 }
 

@@ -10,7 +10,7 @@ type Props = {
 }
 
 // Error type
-// has Error --> i have Error or no --> return a boolean
+// has Error --> site have Error or not --> return a boolean
 // error --> error details 
 // countdown --> countdown timer
 type State = {
@@ -25,7 +25,7 @@ type State = {
 class ErrorBoundary extends Component<Props, State> {
 
   // two private variable
-  // reloadTimer --> go to main page timer
+  // reloadTimer --> Timer to return to the main page
   // countdownTimer --> count down timer
   private reloadTimer: ReturnType<typeof setTimeout> | null = null;
   private countdownTimer: ReturnType<typeof setInterval> | null = null;
@@ -43,7 +43,7 @@ class ErrorBoundary extends Component<Props, State> {
     return { hasError: true, error, countdown: 30 };
   }
 
-  // when Error log and count down timer
+  // when Error so log and start count down timer
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error(`ErrorBoundary caught an error: ${error} ${errorInfo}`)
     // for debug

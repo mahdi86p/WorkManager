@@ -1,71 +1,68 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react"
-// createApi : create Api slice
-// fetchBaseQuery : fetch on rtkQuery
-
 import type { TodoItem } from "../types";
 
-// todosApi : create All todos Api
 export const todosApi = createApi({
     reducerPath: "todosApi",
 
     baseQuery: fetchBaseQuery({
-        baseUrl: "http://localhost:3001",
+        baseUrl: "http://localhost:3001"
     }),
-    // json address
 
     tagTypes: ["Todos"],
-    // برای ابطال داده های قدیمی
 
-    endpoints: (build) => ({
-        getTodo: build.query<TodoItem, string>({
-            query: (id) => `todos/${id}`
+    endpoints: (builder) => ({
+        getTodo: builder.query({
+            query: (id) => `/todos/${id}`
         }),
-        // گرفتن یک تودو با آیدی با کویری و خواندن اطلاعات
 
-        getTodos: build.query<TodoItem[], void>({
+        // get all todos by query
+        getTodos: builder.query({
             query: () => "/todos",
             providesTags: ["Todos"],
         }),
-        // گرفتن همه تودو ها
 
-        createTodo: build.mutation<TodoItem, TodoItem>({
-            query: (todoData) => ({
+        searchTodos: builder.query({
+            query: (text) => `/todos?q=${text}`
+        }),
+
+        createTodo: builder.mutation({
+            query: (todo) => ({
                 url: "todos",
                 method: "POST",
-                body: todoData,
+                body: todo
             }),
-            invalidatesTags: ["Todos"],
-        }),
-        // ساخت تودو و دوباره گرفتن اطلاعات با invalidatesTags
 
-        updateTodo: build.mutation<TodoItem, TodoItem>({
-            query: (todoItem) => ({
-                url: `todos/${todoItem.id}`,
-                method: "PUT",
-                body: todoItem,
-            }),
             invalidatesTags: ["Todos"]
+            // باطل کردن برچسب برای گرفتن مجدد داده ها
         }),
-        // دو اطلاعات اولی خروجی سرور دومی تودوی ویرایش شده
-        // آپدیت تودو و دوباره گرفتن اطلاعات با invalidatesTags
 
-        deleteTodo: build.mutation<void, string>({
+        // update todo by todo id
+        updateTodo: builder.mutation<TodoItem, TodoItem>({
+            query: (todo) => ({
+                url: `todos/${todo.id}`,
+                method: "PUT",
+                body: todo,
+            }),
+
+            invalidatesTags: ["Todos"]
+            // باطل کردن برچسب برای گرفتن مجدد داده ها
+        }),
+
+        deleteTodo: builder.mutation({
             query: (id) => ({
                 url: `todos/${id}`,
                 method: "DELETE"
             }),
             invalidatesTags: ["Todos"]
         })
-
-        // حذف تودو با id 
-        // حذف تودو و دوباره گرفتن اطلاعات با invalidatesTags
     })
 })
 
 export const {
     useGetTodoQuery,
+    useLazyGetTodoQuery,
     useGetTodosQuery,
     useCreateTodoMutation,
     useUpdateTodoMutation,
-    useDeleteTodoMutation,
+    useDeleteTodoMutation
 } = todosApi;

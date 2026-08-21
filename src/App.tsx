@@ -4,7 +4,9 @@ import { Routes, Route, BrowserRouter } from "react-router-dom";
 import HomePage from "./pages/homePage/HomePage"
 import HistoryPage from "./pages/historyPage/HistoryPage"
 import TodoPage from './pages/todoPage/TodoPage';
-import Undefind from './pages/undefind/Undefind';
+import ProfilePage from './pages/profilepage/ProfilePage';
+import Undefind from './pages/404/404';
+import ForPracPage from './pages/forPrac/ForPrac';
 
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { CacheProvider } from "@emotion/react";
@@ -74,6 +76,8 @@ function App() {
             <Route path='/' element={<HomePage />}></Route>
             <Route path='/history' element={<HistoryPage />}></Route>
             <Route path="/todos/:todoId" element={<TodoPage />}></Route>
+            <Route path="/profile" element={<ProfilePage />}></Route>
+            <Route path="/forPrac" element={<ForPracPage />}></Route>
             <Route path='*' element={<Undefind />}></Route>
           </Routes>
         </BrowserRouter>

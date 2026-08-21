@@ -10,7 +10,7 @@ body {
 .boxes {
     display: flex;
     position: relative;
-    place-items: center;
+    align-items: center;
     justify-content: center;
     flex-wrap: wrap;
     gap: 10px;
@@ -26,10 +26,8 @@ body {
     flex-grow: 1;
     color: black;
     backdrop-filter: blur(12px);
-    padding: 10px;
     border-radius: 10px;
     overflow: auto;
-    box-shadow: 0px 0px 6px lightgray;
     transition: 0.25s;
 }
 
@@ -45,6 +43,7 @@ body {
     margin: 4px;
     border-radius: 6px;
     cursor: grab;
+    height: 100px;
 }
 
 button {

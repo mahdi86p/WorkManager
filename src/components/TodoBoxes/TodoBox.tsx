@@ -1,25 +1,33 @@
-import { Card, CardContent, Typography, Button, ButtonGroup, CardActions } from "@mui/material"
+import { Card, CardContent, Typography, Button, ButtonGroup, CardActions, Tooltip } from "@mui/material"
 
+// import icons from mateial ui
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit"
 import LaunchIcon from '@mui/icons-material/Launch';
-import BasicModal from "../../components/Modal/Modal";
+
+import BasicModal from "../Modal/Modal";
 
 import FormElement from "../FormElement/FormElement";
 
-import { useState } from "react";
-import { useUpdateTodoMutation, useDeleteTodoMutation } from "../../services/todosApi";
+import { useState, useEffect } from "react";
+import { useUpdateTodoMutation, useDeleteTodoMutation, useGetTodoQuery, useLazyGetTodoQuery } from "../../services/todosApi";
 import { Badge } from "@mui/material";
-import { useCreateHistoryMutation } from "../../services/historyApi";
+import { useCreateHistoryMutation } from "../../services/historiesApi";
 import type { HistoryItem, TodoItem } from "../../types"
 import Resource from "../../Resource/Resource";
 import { Link } from "react-router"
-import { Tooltip } from "@mui/material";
-
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { FormControl } from "@mui/material";
 import { z } from "zod"
+
+import { useAppSelector } from "../../../store/hooks"
+import { useAppDispatch } from "../../../store/hooks";
+
+import { openRemoveModal, openEditModal, closeModal } from "../../../store/uiSlice"
+
+import { toast } from "sonner";
+import Toast from "../Toast/Toast";
 
 const todoSchema = z.object({
     todo: z
@@ -42,7 +50,7 @@ interface TodoColumnProps {
     todos: TodoItem[];
 }
 
-function TodoColumn({ status, todos }: TodoColumnProps) {
+function TodoBox({ status, todos }: TodoColumnProps) {
     const {
         handleSubmit,
         control,
@@ -60,21 +68,43 @@ function TodoColumn({ status, todos }: TodoColumnProps) {
     const [updateTodo] = useUpdateTodoMutation()
     const [createHistory] = useCreateHistoryMutation()
 
-    // const [editNameTodo, setEditNameTodo] = useState("")
     const [editingTodoId, setEditingTodoId] = useState<string | null>(null)
-    // const [editStatusTodo, setEditStatusTodo] = useState("")
-    // const [editDescriptionTodo, setEditDescriptionTodo] = useState("")
-    // const [editPriorityTodo, setEditPriorityTodo] = useState("")
-    // const [editDeadLineTodo, setEditDeadLineTodo] = useState("")
 
-    const [openEditModal, setOpenEditModal] = useState(false)
-    const [openSubmitDeleteModal, setOpenSubmitDeleteModal] = useState(false)
+    // Fix : for display toast for Crud
+    // const [toastMessage, setToastMessage] = useState("")
+    // const [toastOpen, setToastOpen] = useState("")
 
     const [deleteNameTodo, setDeleteNameTodo] = useState("")
     const [deleteIdTodo, setDeleteIdTodo] = useState("")
 
     const [deleteTodo] = useDeleteTodoMutation()
 
+
+    const dispatch = useAppDispatch()
+
+    const isRemoveModalOpen = useAppSelector(
+        (state) => state.ui.modal
+    )
+
+    const handleOpenRemoveModal = (todoId: string) => dispatch(openRemoveModal(todoId))
+    const handleCloseRemoveModal = () => dispatch(closeModal())
+
+    const modal = useAppSelector((state) => state.ui.modal);
+
+    const [
+        fetchTodo,
+        {
+            data: selectedTodo,
+            isLoading: isTodoLoading,
+        },
+    ] = useLazyGetTodoQuery();
+
+    const handleOpenEditModal = async (todoId: string) => {
+        dispatch(openEditModal(todoId))
+
+        await fetchTodo(todoId)
+    }
+    const handleCloseEditModal = () => dispatch(closeModal())
 
     function allowDrop(e: React.DragEvent) {
         e.preventDefault()
@@ -88,25 +118,16 @@ function TodoColumn({ status, todos }: TodoColumnProps) {
         // گرفتن وضعیت تودوی در حال درگ و انداختن آن داخل sourceStatus
     }
 
-    function openEdit(todo: TodoItem) {
-        // setEditNameTodo(todo.todo)
-        // setEditStatusTodo(todo.status)
-        // setEditDescriptionTodo(todo.description || "");
-        // setEditPriorityTodo(todo.priority || "");
-        // setEditDeadLineTodo(todo.deadLine || "");
+    // function openEdit(todo: TodoItem) {
+    //     setEditingTodoId(todo.id)
 
-        setOpenEditModal(true)
-        setEditingTodoId(todo.id)
-
-        reset({
-            todo: todo.todo || "",
-            status: todo.status || Resource.UNDTERMINED,
-            description: todo.description || "",
-            priority: todo.priority || ""
-        });
-
-        console.log(todo)
-    }
+    //     reset({
+    //         todo: todo.todo || "",
+    //         status: todo.status || Resource.UNDTERMINED,
+    //         description: todo.description || "",
+    //         priority: todo.priority || ""
+    //     });
+    // }
 
     async function dropHandler(e: React.DragEvent, targetStatus: string) {
         e.preventDefault()
@@ -125,15 +146,20 @@ function TodoColumn({ status, todos }: TodoColumnProps) {
                 status: targetStatus
             }).unwrap()
 
-            saveHistory(`تودوی ${draggedTodoId} از وضعیت ${sourceStatus} به وضعیت ${targetStatus} انتقال پیدا کرد`, "transport")
+            toast.success(`تودوی ${draggedTodoId} از وضعیت ${sourceStatus} به وضعیت ${targetStatus} انتقال پیدا کرد.`)
+
+            saveHistory(`تودوی ${draggedTodoId} از وضعیت ${sourceStatus} به وضعیت ${targetStatus} انتقال پیدا کرد.`, "transport")
         }
     }
 
     async function removeTodo() {
-        await deleteTodo(deleteIdTodo).unwrap()
+        await deleteTodo({ deleteIdTodo }).unwrap()
+
+        toast.success(`تودوی ${deleteNameTodo} با شناسه ${deleteIdTodo} حذف شد`)
 
         saveHistory(`تودوی ${deleteNameTodo} با شناسه ${deleteIdTodo} حذف شد`, "remove")
-        setOpenSubmitDeleteModal(false)
+
+        dispatch(closeModal())
     }
 
     async function saveHistory(desc: string, work: string) {
@@ -146,39 +172,75 @@ function TodoColumn({ status, todos }: TodoColumnProps) {
     }
 
     async function submitEditTodo(data: TodoForm) {
-        if (!editingTodoId) return;
+        const todoId = modal.todoId;
+
+        if (!todoId) return;
 
         await updateTodo({
-            id: editingTodoId,
-            todo: data.todo,
+            id: todoId,
             status: data.status,
+            todo: data.todo,
             description: data.description,
             priority: data.priority
         }).unwrap();
 
-        saveHistory(`نام تودو از ${editingTodoId} به ${data.todo} تغییر کرد`, "edit")
+        saveHistory(`ویرایش در تودوی ${editingTodoId} انجام شد`, "edit")
 
-        setOpenEditModal(false)
         setEditingTodoId(null)
+        handleCloseEditModal()
     }
 
+    useEffect(() => {
+
+    }, [])
+
+    useEffect(() => {
+        if (!selectedTodo) return;
+
+        reset({
+            todo: selectedTodo.todo ?? "",
+            status: selectedTodo.status ?? Resource.UNDTERMINED,
+            description: selectedTodo.description ?? "",
+            priority: selectedTodo.priority ?? "",
+        });
+    }, [selectedTodo, reset]);
+
     return (
-        <>
+        (!isTodoLoading && <>
+            <Toast />
             <Card
-                className="box">
+                className={"box"}
+            >
                 <CardContent>
                     <Typography
                         gutterBottom
                         variant="h5"
                         component="div"
-                        className="text-center"
+                        className="text-center p-3"
                     >
                         {status}
                     </Typography>
                     <Typography
                         component="div"
                         variant="body2"
-                        sx={{ color: 'text.secondary', minHeight: '200px', boxShadow: "0px 0px 3px", padding: "30px", borderRadius: "10px", width: "250px" }}
+                        sx={{
+                            color: 'text.secondary',
+                            height: '200px',
+                            overflow: "auto",
+                            boxShadow: "0px 0px 3px",
+                            padding: "30px",
+                            borderRadius: "10px",
+                            width: "250px",
+                            scrollbarWidth: "thin",
+                            scrollbarColor: (theme) => `${theme.palette.divider} ${theme.palette.background.paper}`,
+                            '&::-webkit-scrollbar': {
+                                width: '6px',
+                            },
+                            '&::-webkit-scrollbar-thumb': {
+                                backgroundColor: 'primary.black',
+                                borderRadius: '10px',
+                            },
+                        }}
                         onDragOver={allowDrop}
                         onDrop={(e) => dropHandler(e, status)}>
                         {todos && todos.map((todo: TodoItem) => (
@@ -189,7 +251,6 @@ function TodoColumn({ status, todos }: TodoColumnProps) {
                                     id={todo.id}
                                     className={""}
                                     draggable={true}
-                                    title={todo.status}
                                     onDragStart={(e) => dragStartHandler(e, todo.id, todo.status)}
                                     onDragOver={allowDrop}
                                     onDrop={(e) => dropHandler(e, status)}
@@ -199,12 +260,12 @@ function TodoColumn({ status, todos }: TodoColumnProps) {
                                 <CardActions>
                                     <Tooltip title="حذف تودو">
                                         <DeleteIcon
-                                            fontSize="inherit"
+                                            fontSize="inherit" // ارث بری از پدر
                                             className={"transition hover:text-red-600"}
                                             onClick={() => {
-                                                setOpenSubmitDeleteModal(true)
                                                 setDeleteIdTodo(todo.id)
                                                 setDeleteNameTodo(todo.todo)
+                                                handleOpenRemoveModal(todo.id)
                                             }}
                                         />
                                     </Tooltip>
@@ -212,7 +273,7 @@ function TodoColumn({ status, todos }: TodoColumnProps) {
                                         <EditIcon
                                             fontSize="inherit"
                                             className={"transition hover:text-green-600"}
-                                            onClick={() => openEdit(todo)}
+                                            onClick={() => handleOpenEditModal(todo.id)}
                                         />
 
                                     </Tooltip>
@@ -227,7 +288,6 @@ function TodoColumn({ status, todos }: TodoColumnProps) {
                                         </Link>
 
                                     </Tooltip>
-
                                 </CardActions>
                             </div>
                         ))
@@ -256,24 +316,24 @@ function TodoColumn({ status, todos }: TodoColumnProps) {
 
 
             <BasicModal
-                open={openSubmitDeleteModal}
-                onClose={() => setOpenSubmitDeleteModal(false)}
+                open={isRemoveModalOpen.type == "remove"}
+                onClose={handleCloseRemoveModal}
                 title={"تاییدیه حذف"}
             >
                 <Typography dir="rtl">
                     آیا از حذف تودوی
-                    {" " + deleteNameTodo + " "}
+                    {" " + deleteNameTodo || "ناشناخته" + " "}
                     اطمینان دارید؟
                 </Typography>
                 <ButtonGroup>
                     <Button color="success" onClick={removeTodo}>بله</Button>
-                    <Button color="error" onClick={() => setOpenSubmitDeleteModal(false)}>خیر</Button>
+                    <Button color="error" onClick={handleCloseRemoveModal}>خیر</Button>
                 </ButtonGroup>
             </BasicModal>
 
             <BasicModal
-                open={openEditModal}
-                onClose={() => setOpenEditModal(false)}
+                open={modal.type === "edit"}
+                onClose={handleCloseEditModal}
                 title={"ویرایش تودو"}
             >
                 <FormControl
@@ -298,6 +358,23 @@ function TodoColumn({ status, todos }: TodoColumnProps) {
 
                     <FormElement
                         type="select"
+                        fieldKey="changeStatus"
+                        options={
+                            [
+                                { value: "انجام شده" },
+                                { value: "انجام نشده" },
+                                { value: "تعیین وضعیت نشده" },
+                                { value: "تمام شده" },
+                                { value: "در حال انجام" },
+                            ]
+                        }
+                        name="status"
+                        label="وضعیت"
+                        control={control}
+                    />
+
+                    <FormElement
+                        type="select"
                         fieldKey="changePriority"
                         options={
                             [
@@ -312,14 +389,14 @@ function TodoColumn({ status, todos }: TodoColumnProps) {
                     />
 
                     <ButtonGroup className="flex my-3">
-                        <Button onClick={() => setOpenEditModal(false)}>بستن</Button>
+                        <Button onClick={handleCloseEditModal}>بستن</Button>
                         <Button onClick={handleSubmit(submitEditTodo)}>ثبت ویرایش</Button>
                     </ButtonGroup>
 
                 </FormControl>
             </BasicModal>
-        </>
+        </>)
     )
 }
 
-export default TodoColumn;
+export default TodoBox;
