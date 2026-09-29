@@ -1,171 +1,203 @@
-import { useState } from "react";
-import { useForm, type FieldValues } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useState, useEffect } from "react";
+import { useForm, type FieldValues, FormProvider } from "react-hook-form";
 
-import { useGetProfileQuery, useUpdateProfileMutation } from "../../services/profileApi";
+import {
+  useGetProfileQuery,
+  useUpdateProfileMutation,
+} from "../../services/profileApi";
 import Loading from "../../components/Loading/Loading";
 import ErrorBoundary from "../../components/ErrorBoundary/ErrorBoundary";
 import { Avatar, ButtonBase, Button } from "@mui/material";
 import FormElement from "../../components/FormElement/FormElement";
+import { useParams } from "react-router";
+import Header from "../../components/Header/Header";
 
-type EditableField = "name" | "gmail" | "id" | "password" | "password2" | null;
+type EditableField = "name" | "gmail" | "password" | "password2" | null;
 
 function ProfilePage() {
-    const { data: user, isLoading, isError } = useGetProfileQuery(11231232134312)
-    const [editField, setEditField] = useState<EditableField>(null)
-    const [updateProfile, { isLoading: isUpdating }] = useUpdateProfileMutation()
+  const [editField, setEditField] = useState<EditableField>(null);
+  const [updateProfile, { isLoading: isLoadingUpdateProfile }] =
+    useUpdateProfileMutation();
+  const params = useParams();
+  const [profile, setProfile] = useState<any>();
 
+  const {
+    data: user,
+    isLoading,
+    isError,
+  } = useGetProfileQuery(params.profileId);
 
-    console.log(user)
+  const methods = useForm({
+    defaultValues: {
+      userName: "",
+      userGmail: "",
+      userPassword: "",
+      userPassword2: "",
+    },
+  });
 
-    const {
-        control,
-        handleSubmit,
-        formState: { errors },
-    } = useForm({
-        defaultValues: {
-            userName: user[0]?.userName ?? "",
-            userGmail: user[0]?.userGmail ?? "",
-            userId: user[0]?.userId ?? "",
-            userPassword: user[0]?.userPassword ?? "",
-            userPassword2: user[0]?.userPassword2 ?? "",
-        },
+  const { handleSubmit, reset } = methods;
+
+  async function submitEditProfile(values: FieldValues) {
+    const profile = user?.[0];
+
+    setProfile(profile)
+
+    if (!profile) return;
+
+    try {
+      await updateProfile({
+        userAge: profile?.userAge,
+        userGender: profile?.userGender,
+        userGmail: values.userGmail,
+        userId: profile?.userId,
+        userImage: null,
+        userName: values.userName,
+        userPassword: values.userPassword,
+        userPassword2: values.userPassword2,
+      }).unwrap();
+
+      setEditField(null);
+    } catch (error) {
+      console.error("خطا در ذخیره داده", error);
+    }
+  }
+
+  useEffect(() => {
+    const profile = user?.[0];
+
+    if (!profile) return;
+
+    console.log(profile);
+
+    reset({
+      userName: profile.userName ?? "",
+      userGmail: profile.userGmail ?? "",
+      userPassword: String(profile.userPassword ?? ""),
+      userPassword2: String(profile.userPassword2 ?? ""),
     });
 
-    async function submitEditProfile(values: FieldValues) {
-        try {
-            await updateProfile({
+    console.log(user.length);
+    console.log(user);
+  }, [user, reset]);
 
-            }).unwrap()
-            setEditField(null)
-        } catch (error) {
-            console.error("خطا در ذخیره داده", error)
-        }
-    }
-
-    return (
-        <ErrorBoundary>
-            {isLoading && <Loading />}
-            {isError && <div>Error detect</div>}
-            {user && !isLoading &&
-                <div className="flex justify-center flex-col gap-3 max-w-120 mx-auto my-5 shadow-md p-10">
-                    <ButtonBase
-                        component="label"
-                        role={undefined}
-                        tabIndex={-1} // prevent label from tab focus
-                        aria-label="Avatar image"
-                        sx={{
-                            borderRadius: '40px',
-                            '&:has(:focus-visible)': {
-                                outline: '2px solid',
-                                outlineOffset: '2px',
-                            },
-                        }}
-                    >
-                        <Avatar alt="Upload new avatar" src={""} />
-                        <input
-                            type="file"
-                            accept="image/*"
-                            style={{
-                                border: 0,
-                                clip: 'rect(0 0 0 0)',
-                                height: '1px',
-                                margin: '-1px',
-                                overflow: 'hidden',
-                                padding: 0,
-                                position: 'absolute',
-                                whiteSpace: 'nowrap',
-                                width: '1px',
-                            }}
-                            onChange={() => { }}
-                        />
-                    </ButtonBase>
-                    <div className="flex items-center justify-between">
-                        <div>اسم شما : </div>
-                        {editField !== "name"
-                            ? <div onClick={() => setEditField("name")}>
-                                {user[0].userName}
-                            </div>
-                            : <FormElement
-                                type="text"
-                                label="اسم شما"
-                                name="userName"
-                                control={control}
-                                fieldKey="userName"
-                                formClass="max-w-[200px]"
-                            />}
-                    </div>
-                    <div className="flex items-center justify-between">
-                        <div>ایمیل شما : </div>
-                        {editField !== "gmail"
-                            ? <div onClick={() => setEditField("gmail")}>
-                                {user[0].userGmail}
-                            </div>
-                            : <FormElement
-                                type="text"
-                                label="ایمیل شما"
-                                name="userGmail"
-                                control={control}
-                                fieldKey="userGmail"
-                                formClass="max-w-[200px]"
-                            />
-                        }
-                    </div>
-                    <div className="flex items-center justify-between">
-                        <div>شناسه شما : </div>
-                        {editField !== "id"
-                            ? <div onClick={() => setEditField("id")}>
-                                {user[0].userId}
-                            </div>
-                            : <FormElement
-                                type="text"
-                                label="شناسه شما"
-                                name="userId"
-                                control={control}
-                                fieldKey="userId"
-                                formClass="max-w-[200px]"
-                            />}
-                    </div>
-                    <div className="flex items-center justify-between">
-                        <div>رمز شما : </div>
-                        {editField !== "password"
-                            ? <div onClick={() => setEditField("password")}>
-                                {user[0].userPassword}
-                            </div>
-                            : <FormElement
-                                type="text"
-                                label="رمز شما"
-                                name="userPassword"
-                                control={control}
-                                fieldKey="userPassword"
-                                formClass="max-w-[200px]"
-                            />}
-                    </div>
-                    <div className="flex items-center justify-between">
-                        <div>رمز دوم شما : </div>
-                        {editField !== "password2"
-                            ? <div onClick={() => setEditField("password2")}>
-                                {user[0].userPassword2}
-                            </div>
-                            :
-                            <FormElement
-                                type="text"
-                                label="رمز دوم شما"
-                                name="userPassword2"
-                                control={control}
-                                fieldKey="userPassword2"
-                                formClass="max-w-[200px]"
-                            />
-                        }
-                    </div>
-                    <Button
-                        color="secondary"
-                        onClick={handleSubmit(submitEditProfile)}
-                    >ذخیره تغییرات</Button>
+  return (
+    <ErrorBoundary>
+      {isLoadingUpdateProfile && <Loading />}
+      <Header profileId={profile?.userId} />
+      <FormProvider {...methods}>
+        {isLoading && <Loading />}
+        {isError && <div>Error detect</div>}
+        {!user && !isLoading && <h1>کاربری با این اطلاعات پیدا نشد!</h1>}
+        {user && !isLoading && (
+          <div className="flex justify-center flex-col gap-3 max-w-120 mx-auto my-5 shadow-md p-10">
+            <ButtonBase
+              component="label"
+              role={undefined}
+              tabIndex={-1} // prevent label from tab focus
+              aria-label="Avatar image"
+              sx={{
+                borderRadius: "40px",
+                "&:has(:focus-visible)": {
+                  outline: "2px solid",
+                  outlineOffset: "2px",
+                },
+              }}
+            >
+              <Avatar alt="Upload new avatar" src={""} />
+              <input
+                type="file"
+                accept="image/*"
+                style={{
+                  border: 0,
+                  clip: "rect(0 0 0 0)",
+                  height: "1px",
+                  margin: "-1px",
+                  overflow: "hidden",
+                  padding: 0,
+                  position: "absolute",
+                  whiteSpace: "nowrap",
+                  width: "1px",
+                }}
+                onChange={() => {}}
+              />
+            </ButtonBase>
+            <div className="flex items-center justify-between p-2 rounded-md transition hover:bg-gray-100">
+              <div>اسم شما : </div>
+              {editField !== "name" ? (
+                <div onClick={() => setEditField("name")}>
+                  {user[0]?.userName ?? "بدون اسم"}
                 </div>
-            }
-        </ErrorBoundary>
-    )
+              ) : (
+                <FormElement
+                  type="text"
+                  label="اسم شما"
+                  name="userName"
+                  fieldKey="userName"
+                  formClass="max-w-[200px]"
+                />
+              )}
+            </div>
+            <div className="flex items-center justify-between p-2 rounded-md transition hover:bg-gray-100">
+              <div>ایمیل شما : </div>
+              {editField !== "gmail" ? (
+                <div onClick={() => setEditField("gmail")}>
+                  {user[0]?.userGmail ?? "بدون ایمیل"}
+                </div>
+              ) : (
+                <FormElement
+                  type="text"
+                  label="ایمیل شما"
+                  name="userGmail"
+                  fieldKey="userGmail"
+                  formClass="max-w-[200px]"
+                />
+              )}
+            </div>
+            <div className="flex items-center justify-between p-2 rounded-md transition hover:bg-gray-100">
+              <div>شناسه شما : </div>
+              <div>{user[0]?.userId ?? "بدون شناسه"}</div>
+            </div>
+            <div className="flex items-center justify-between p-2 rounded-md transition hover:bg-gray-100">
+              <div>رمز شما : </div>
+              {editField !== "password" ? (
+                <div onClick={() => setEditField("password")}>
+                  {user[0]?.userPassword ?? "بدون رمز"}
+                </div>
+              ) : (
+                <FormElement
+                  type="text"
+                  label="رمز شما"
+                  name="userPassword"
+                  fieldKey="userPassword"
+                  formClass="max-w-[200px]"
+                />
+              )}
+            </div>
+            <div className="flex items-center justify-between p-2 rounded-md transition hover:bg-gray-100">
+              <div>رمز دوم شما : </div>
+              {editField !== "password2" ? (
+                <div onClick={() => setEditField("password2")}>
+                  {user[0]?.userPassword2 ?? "بدون رمز دوم"}
+                </div>
+              ) : (
+                <FormElement
+                  type="text"
+                  label="رمز دوم شما"
+                  name="userPassword2"
+                  fieldKey="userPassword2"
+                  formClass="max-w-[200px]"
+                />
+              )}
+            </div>
+            <Button color="secondary" onClick={handleSubmit(submitEditProfile)}>
+              ذخیره تغییرات
+            </Button>
+          </div>
+        )}
+      </FormProvider>
+    </ErrorBoundary>
+  );
 }
 
 export default ProfilePage;

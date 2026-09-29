@@ -1,5 +1,6 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react"
-import type { TodoItem } from "../types";
+import type { TodoItem } from "../types/types";
+import { TagTypes } from "../Resource/TagTypes";
 
 export const todosApi = createApi({
     reducerPath: "todosApi",
@@ -8,21 +9,21 @@ export const todosApi = createApi({
         baseUrl: "http://localhost:3001"
     }),
 
-    tagTypes: ["Todos"],
+    tagTypes: [TagTypes.Todos],
 
     endpoints: (builder) => ({
         getTodo: builder.query({
-            query: (id) => `/todos/${id}`
+            query: (id) => `/todos/${id}`,
         }),
 
         // get all todos by query
         getTodos: builder.query({
             query: () => "/todos",
-            providesTags: ["Todos"],
+            providesTags: [TagTypes.Todos],
         }),
 
         searchTodos: builder.query({
-            query: (text) => `/todos?q=${text}`
+            query: (text) => `/todos?q=${text}`,
         }),
 
         createTodo: builder.mutation({
@@ -32,7 +33,7 @@ export const todosApi = createApi({
                 body: todo
             }),
 
-            invalidatesTags: ["Todos"]
+            invalidatesTags: [TagTypes.Todos]
             // باطل کردن برچسب برای گرفتن مجدد داده ها
         }),
 
@@ -44,7 +45,7 @@ export const todosApi = createApi({
                 body: todo,
             }),
 
-            invalidatesTags: ["Todos"]
+            invalidatesTags: [TagTypes.Todos]
             // باطل کردن برچسب برای گرفتن مجدد داده ها
         }),
 
@@ -53,7 +54,7 @@ export const todosApi = createApi({
                 url: `todos/${id}`,
                 method: "DELETE"
             }),
-            invalidatesTags: ["Todos"]
+            invalidatesTags: [TagTypes.Todos]
         })
     })
 })
@@ -62,6 +63,7 @@ export const {
     useGetTodoQuery,
     useLazyGetTodoQuery,
     useGetTodosQuery,
+    useLazySearchTodosQuery,
     useCreateTodoMutation,
     useUpdateTodoMutation,
     useDeleteTodoMutation

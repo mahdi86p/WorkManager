@@ -1,4 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react"
+import { TagTypes } from "../Resource/TagTypes";
 
 export const historiesApi = createApi({
     reducerPath: "historiesApi",
@@ -7,13 +8,13 @@ export const historiesApi = createApi({
         baseUrl: "http://localhost:3001"
     }),
 
-    tagTypes: ["Histories"],
+    tagTypes: [TagTypes.Histories],
 
     endpoints: (build) => ({
         // get all Histories by query
         getHistories: build.query({
             query: () => "/histories",
-            providesTags: ["Histories"]
+            providesTags: [TagTypes.Histories]
         }),
 
         getHistoriesByDescription: build.query({
@@ -24,7 +25,7 @@ export const historiesApi = createApi({
                 }
                 return url;
             },
-            providesTags: ["Histories"]
+            providesTags: [TagTypes.Histories]
         }),
 
         createHistory: build.mutation({
@@ -35,7 +36,7 @@ export const historiesApi = createApi({
             }),
 
             // باطل کردن تگ برای اجرای دوباره getHistories
-            invalidatesTags: ["Histories"]
+            invalidatesTags: [TagTypes.Histories]
         })
     })
 })

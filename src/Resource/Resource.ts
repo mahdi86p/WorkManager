@@ -6,9 +6,15 @@ const Resource = {
   IN_PROGRESS: "در حال انجام",
   DONE: "انجام شده",
   COMPLETED: "تمام شده",
+  
   HIGH: "بالا",
   MEDIUM: "متوسط",
-  LOW: "پایین"
+  LOW: "پایین",
+
+  TRANSPORT: "انتقال",
+  EDIT: "ویرایش",
+  ADD: "اضافه شده",
+  REMOVE: "پاک شده"
 }
 
 export default Resource;

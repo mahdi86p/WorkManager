@@ -76,7 +76,7 @@ function App() {
             <Route path='/' element={<HomePage />}></Route>
             <Route path='/history' element={<HistoryPage />}></Route>
             <Route path="/todos/:todoId" element={<TodoPage />}></Route>
-            <Route path="/profile" element={<ProfilePage />}></Route>
+            <Route path="/profile/:profileId" element={<ProfilePage />}></Route>
             <Route path="/forPrac" element={<ForPracPage />}></Route>
             <Route path='*' element={<Undefind />}></Route>
           </Routes>

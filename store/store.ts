@@ -1,6 +1,6 @@
 import { configureStore } from "@reduxjs/toolkit"
 
-// import Api
+// import Apis
 import { todosApi } from "../src/services/todosApi"
 import { historiesApi } from "../src/services/historiesApi"
 import { notesApi } from "../src/services/notesApi"

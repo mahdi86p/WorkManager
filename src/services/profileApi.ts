@@ -1,5 +1,6 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react"
-
+import type { UsersModel } from "../models/UsersModel";
+import { TagTypes } from "../Resource/TagTypes";
 
 export const profileApi = createApi({
     reducerPath: "profileApi",
@@ -8,12 +9,12 @@ export const profileApi = createApi({
         baseUrl: "http://localhost:3001"
     }),
 
-    tagTypes: ["Profile"],
+    tagTypes: [TagTypes.Profile],
 
     endpoints: (builder) => ({
         getProfile: builder.query({
             query: (userId) => `/profiles?userId=${userId}`,
-            providesTags: ["Profile"]
+            providesTags: [TagTypes.Profile]
         }),
 
         createProfile: builder.mutation({
@@ -23,22 +24,24 @@ export const profileApi = createApi({
                 body: person
             }),
 
-            invalidatesTags: ["Profile"]
+            invalidatesTags: [TagTypes.Profile]
         }),
 
-        updateProfile: builder.mutation({
+        updateProfile: builder.mutation<UsersModel, UsersModel>({
             query: (person) => ({
-                url: `profiles/${person.id}`,
+                url: `/profiles?userId=${person.userId}`,
                 method: "PUT",
                 body: person
             }),
-            invalidatesTags: ["Profile"]
+
+            invalidatesTags: [TagTypes.Profile]
         }),
     })
 })
 
 export const {
     useGetProfileQuery,
+    useLazyGetProfileQuery,
     useCreateProfileMutation,
     useUpdateProfileMutation,
 } = profileApi;

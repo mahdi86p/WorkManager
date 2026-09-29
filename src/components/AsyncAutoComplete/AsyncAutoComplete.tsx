@@ -10,7 +10,11 @@ type User = {
   userName: string;
 };
 
-function AsyncAutoComplete({ onUserSelect }: any) {
+type AutocompleteProps = {
+  onUserSelect : any;
+}
+
+function AsyncAutoComplete({ onUserSelect } : AutocompleteProps){
   // managment state
   const [open, setOpen] = useState(false);
   const [options, setOptions] = useState<string[]>([]);
