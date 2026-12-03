@@ -9,8 +9,6 @@ const useTodo = () => {
 
   const { data: todos, isLoading, isError } = useGetTodosQuery({ skip: "" });
 
-  // const [] = useLazySearchTodosQuery()
-
   return {
     createTodo,
 

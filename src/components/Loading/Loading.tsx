@@ -1,4 +1,4 @@
-function Loading() {
+const Loading = () => {
     return <div className="flex h-screen w-full justify-center items-center absolute gap-3">
         <div>
             در حال دریافت داده از سرور

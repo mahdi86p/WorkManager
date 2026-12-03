@@ -5,10 +5,10 @@ import { useEffect, useState } from "react";
 import ErrorBoundary from "../ErrorBoundary/ErrorBoundary";
 
 type HeaderPropsType = {
-  profileId: string;
+  profileId?: number | string;
 };
 
-function Header({ profileId }: HeaderPropsType) {
+const Header = ({ profileId }: HeaderPropsType) => {
   const location = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
   const pathName = location.pathname;

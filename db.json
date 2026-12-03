@@ -9,28 +9,28 @@
     },
     {
       "id": "80d348d1-268f-4734-8ba8-fd3fb3346ca2",
-      "status": "تعیین وضعیت نشده",
-      "todo": "تودو جدیی",
+      "status": "تمام شده",
+      "todo": "تودو جدید",
       "description": "توضیحات توضیحات توضیحات ",
       "priority": "متوسط"
     },
     {
       "id": "79366971-7338-4bc6-9399-02d99225ec37",
-      "status": "تعیین وضعیت نشده",
+      "status": "تمام شده",
       "todo": "کمنمن",
       "description": "",
       "priority": "بالا"
     },
     {
       "id": "df6877b9-ed3c-4502-aeaf-6ee84753b890",
-      "status": "در حال انجام",
+      "status": "انجام شده",
       "todo": "حسین",
       "description": "توضیحات",
       "priority": "متوسط"
     },
     {
       "id": "a938f180-3915-4fdd-b79e-14f6d450ff81",
-      "status": "انجام شده",
+      "status": "در حال انجام",
       "todo": "تودو",
       "description": "توضیحات تودو توضیحات تودو توضیحات تودو توضیحات تودو",
       "priority": "بالا"
@@ -38,7 +38,7 @@
     {
       "id": "1721aa8d-d71c-4c62-82b6-7dfd5f91823c",
       "todo": "ماذی نستی",
-      "status": "تمام شده",
+      "status": "تعیین وضعیت نشده",
       "description": "کمشسنکمشکسنمکشکسمسشسن",
       "priority": "بالا",
       "deadLine": "۱۴۰۵/۰۶/۱۰"
@@ -46,7 +46,7 @@
     {
       "id": "588add48-89d9-4089-ada4-10c5fdc65a3f",
       "todo": "تودو جدید جدید",
-      "status": "تعیین وضعیت نشده",
+      "status": "انجام نشده",
       "description": "شسمکنیمشمینمکشسنکمین",
       "priority": "متوسط",
       "deadLine": "۱۴۰۵/۰۷/۰۷"
@@ -62,7 +62,7 @@
     {
       "id": "052f79bc-0dcd-4121-9131-5730e0961705",
       "todo": "جدید",
-      "status": "تمام شده",
+      "status": "تعیین وضعیت نشده",
       "description": "توضیحشمسنشتسشمنسشسشس",
       "priority": "",
       "deadLine": null
@@ -78,7 +78,7 @@
     {
       "id": "e222d6e6-8e97-4467-9fc4-08a4bfff2a6e",
       "todo": "شسش",
-      "status": "انجام نشده",
+      "status": "در حال انجام",
       "description": "شسشسشسشسشسشسشسشسشسشسش",
       "priority": "",
       "deadLine": null
@@ -313,12 +313,6 @@
   ],
   "notes": [
     {
-      "id": "caaf9c78-988b-4078-970b-65054033bdb7",
-      "todoId": "80d348d1-268f-4734-8ba8-fd3fb3346ca2",
-      "noteId": "caaf9c78-988b-4078-970b-65054033bdb7",
-      "noteMessage": "یادداشت دو"
-    },
-    {
       "id": "737a7095-82d7-4389-81ba-76d0185a4ef9",
       "todoId": "f557a2ba-1855-473b-ab09-e52dd0520ac4",
       "noteId": "737a7095-82d7-4389-81ba-76d0185a4ef9",
@@ -329,6 +323,42 @@
       "todoId": "79366971-7338-4bc6-9399-02d99225ec37",
       "noteId": "6fc5215d-289e-4b68-8366-4c2cac24d277",
       "noteMessage": "کممکن"
+    },
+    {
+      "id": "a2681fbf-436d-4044-b5da-29940095b231",
+      "todoId": "a938f180-3915-4fdd-b79e-14f6d450ff81",
+      "noteId": "a2681fbf-436d-4044-b5da-29940095b231",
+      "noteMessage": "یادداشت"
+    },
+    {
+      "id": "112ccfdd-61b8-4599-a87b-94cecd024a55",
+      "todoId": "052f79bc-0dcd-4121-9131-5730e0961705",
+      "noteId": "112ccfdd-61b8-4599-a87b-94cecd024a55",
+      "noteMessage": "یادداشت"
+    },
+    {
+      "id": "a483ed12-01bf-4076-9402-606b3238b544",
+      "todoId": "f557a2ba-1855-473b-ab09-e52dd0520ac4",
+      "noteId": "a483ed12-01bf-4076-9402-606b3238b544",
+      "noteMessage": "یشمکن"
+    },
+    {
+      "id": "32308739-1ee2-45c9-9466-70be756e672d",
+      "todoId": "df6877b9-ed3c-4502-aeaf-6ee84753b890",
+      "noteId": "32308739-1ee2-45c9-9466-70be756e672d",
+      "noteMessage": "یادداشت"
+    },
+    {
+      "id": "28e825f6-6701-4523-b002-b62afb16c486",
+      "todoId": "80d348d1-268f-4734-8ba8-fd3fb3346ca2",
+      "noteId": "28e825f6-6701-4523-b002-b62afb16c486",
+      "noteMessage": "سنی"
+    },
+    {
+      "id": "6a98d66c-5404-411e-8861-b8fe8a73da12",
+      "todoId": "80d348d1-268f-4734-8ba8-fd3fb3346ca2",
+      "noteId": "6a98d66c-5404-411e-8861-b8fe8a73da12",
+      "noteMessage": "میسنمکی"
     }
   ],
   "profiles": [

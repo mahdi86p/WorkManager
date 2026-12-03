@@ -24,8 +24,7 @@ export const historiesApi = createApi({
                     url += `&work=${encodeURIComponent(work)}`;
                 }
                 return url;
-            },
-            providesTags: [TagTypes.Histories]
+            }
         }),
 
         createHistory: build.mutation({

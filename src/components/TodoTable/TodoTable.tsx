@@ -6,10 +6,9 @@ import {
 } from "@mui/x-data-grid";
 import { Chip } from "@mui/material";
 import { EditOutlined, DeleteOutlined } from "@mui/icons-material";
-import type { TodoItem } from "../../types/types";
+import type { HistoryItem, TodoItem } from "../../types/types";
 import Resource from "../../Resource/Resource";
 import { useAppDispatch } from "../../../store/hooks";
-import { useState } from "react";
 import {
   openRemoveModal,
   openEditModal,
@@ -28,10 +27,11 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
 import Loading from "../Loading/Loading";
+import { useCreateHistoryMutation } from "../../services/historiesApi";
 
 interface TodoColumnProps {
   status: string[];
-  todos: TodoItem[];
+  todos: TodoItem[] | undefined;
 }
 
 const todoSchema = z.object({
@@ -50,7 +50,7 @@ const todoSchema = z.object({
 
 type TodoForm = z.infer<typeof todoSchema>;
 
-function TodoTable({ todos }: TodoColumnProps) {
+const TodoTable = ({ todos }: TodoColumnProps) => {
   const rows = todos ?? [];
 
   const dispatch = useAppDispatch();
@@ -68,8 +68,7 @@ function TodoTable({ todos }: TodoColumnProps) {
   });
 
   const [updateTodo] = useUpdateTodoMutation();
-  const [deleteIdTodo, setDeleteIdTodo] = useState();
-  const [deleteNameTodo, setDeleteNameTodo] = useState();
+  const [createHistory] = useCreateHistoryMutation();
 
   const [fetchTodo, { data: selectedTodo, isLoading: isTodoLoading }] =
     useLazyGetTodoQuery();
@@ -83,6 +82,15 @@ function TodoTable({ todos }: TodoColumnProps) {
   const handleOpenRemoveModal = async (todoId: string) => {
     dispatch(openRemoveModal(todoId));
   };
+
+  async function saveHistory(desc: string, work: string) {
+    const newHistoryItem: HistoryItem = {
+      desc: desc,
+      work: work,
+    };
+
+    await createHistory(newHistoryItem).unwrap();
+  }
 
   const handleCloseEditModal = () => dispatch(closeModal());
   const handleCloseRemoveModal = () => dispatch(closeModal());
@@ -100,13 +108,12 @@ function TodoTable({ todos }: TodoColumnProps) {
       priority: data.priority,
     }).unwrap();
 
-    saveHistory(`ویرایش در تودوی ${editingTodoId} انجام شد`, "ویرایش");
+    saveHistory(`ویرایش در تودوی ${""} انجام شد`, "ویرایش");
 
-    setEditingTodoId(null);
     handleCloseEditModal();
   }
 
-  console.log(selectedTodo);
+  console.log(selectedTodo)
 
   const columns: GridColDef[] = [
     {
@@ -147,14 +154,12 @@ function TodoTable({ todos }: TodoColumnProps) {
           label="ویرایش"
           onClick={() => {
             handleOpenEditModal(row.id);
-            console.log(row);
           }}
         />,
         <GridActionsCellItem
           icon={<DeleteOutlined />}
           label="حذف"
           onClick={() => {
-            console.log(modal.type);
             handleOpenRemoveModal(row.id);
           }}
         />,
@@ -243,6 +248,6 @@ function TodoTable({ todos }: TodoColumnProps) {
       </BasicModal>
     </>
   );
-}
+};
 
 export default TodoTable;

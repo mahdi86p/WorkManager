@@ -1,5 +1,6 @@
 export const TagTypes = {
     Profile: "Profile",
     Todos: "Todos",
-    Histories: "Histories"
+    Histories: "Histories",
+    Notes: "Notes"
 }

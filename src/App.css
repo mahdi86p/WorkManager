@@ -1,6 +1,6 @@
 @font-face {
     font-family: "vazir";
-    src: url("../fonts/Vazir/Vazir-Medium.ttf");
+    src: url("/fonts/Vazir/Vazir-Medium.ttf") format("truetype");
 }
 
 body {
@@ -13,9 +13,9 @@ body {
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 10px;
     font-family: "vazir";
     padding: 50px;
+    gap: 10px;
 }
 
 .boxes .box {

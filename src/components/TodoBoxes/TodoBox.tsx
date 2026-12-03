@@ -64,17 +64,17 @@ type TodoForm = z.infer<typeof todoSchema>;
 
 interface TodoColumnProps {
   status: string;
-  todos: TodoItem[];
+  todos: TodoItem[] | undefined;
 }
 
-function TodoBox({ status, todos }: TodoColumnProps) {
+const TodoBox = ({ status, todos }: TodoColumnProps) => {
   const [fetchTodo, { data: selectedTodo, isLoading: isTodoLoading }] =
     useLazyGetTodoQuery();
 
   const methods = useForm<TodoForm>({
     resolver: zodResolver(todoSchema),
     defaultValues: {
-      todo: selectedTodo,
+      todo: selectedTodo?.todo,
       status: Resource.UNDTERMINED,
       description: "",
       priority: "",
@@ -101,8 +101,7 @@ function TodoBox({ status, todos }: TodoColumnProps) {
 
   const isRemoveModalOpen = useAppSelector((state) => state.ui.modal);
 
-  const handleOpenRemoveModal = (todoId: string) =>
-    dispatch(openRemoveModal(todoId));
+  const handleOpenRemoveModal = (todoId: string) => dispatch(openRemoveModal(todoId));
   const handleCloseRemoveModal = () => dispatch(closeModal());
 
   const modal = useAppSelector((state) => state.ui.modal);
@@ -139,7 +138,7 @@ function TodoBox({ status, todos }: TodoColumnProps) {
     const sourceStatus = e.dataTransfer.getData("sourceStatus");
 
     if (draggedTodoId) {
-      const targetTodo = todos.find((todo) => todo.id === draggedTodoId);
+      const targetTodo = todos?.find((todo) => todo.id === draggedTodoId);
       if (!targetTodo) return;
 
       await updateTodo({
@@ -194,7 +193,6 @@ function TodoBox({ status, todos }: TodoColumnProps) {
     saveHistory(`ویرایش در تودوی ${todoId} انجام شد`, "ویرایش");
     toast.success(`ویرایش در تودوی ${todoId} انجام شد`);
 
-    // setEditingTodoId(null);
     handleCloseEditModal();
   }
 
@@ -279,7 +277,6 @@ function TodoBox({ status, todos }: TodoColumnProps) {
                                 setDeleteIdTodo(todo.id);
                                 setDeleteNameTodo(todo.todo);
                                 handleOpenRemoveModal(todo.id);
-                                console.log(todo.id, todo.todo);
                               }}
                             />
                           </Tooltip>
@@ -290,7 +287,7 @@ function TodoBox({ status, todos }: TodoColumnProps) {
                               onClick={() => handleOpenEditModal(todo.id)}
                             />
                           </Tooltip>
-                          <Tooltip title="رفتن به تودو">
+                          <Tooltip title="باز کردن تودو">
                             <Link to={`/todos/${todo.id}`}>
                               <LaunchIcon
                                 fontSize="inherit"
@@ -305,7 +302,7 @@ function TodoBox({ status, todos }: TodoColumnProps) {
             </Typography>
             <Badge
               badgeContent={
-                todos.filter((todo) => todo.status == status).length
+                todos?.filter((todo) => todo.status == status).length
               }
               color={
                 status == Resource.UNDTERMINED
@@ -337,7 +334,7 @@ function TodoBox({ status, todos }: TodoColumnProps) {
         >
           <Typography dir="rtl">
             آیا از حذف تودوی
-            {" " + deleteNameTodo || "ناشناخته" + " "}
+            {deleteNameTodo !== "" ? deleteNameTodo : " ناشناخته "}
             اطمینان دارید؟
           </Typography>
           <ButtonGroup>

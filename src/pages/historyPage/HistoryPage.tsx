@@ -26,6 +26,7 @@ import { z } from "zod";
 import ErrorBoundary from "../../components/ErrorBoundary/ErrorBoundary";
 import Resource from "../../Resource/Resource";
 import useHistory from "../../hooks/history/useHistory";
+import ErrorInTakeInfo from "../../components/ErrorInTakeInfo/ErrorInTakeInfo";
 
 type History = {
   desc: string;
@@ -42,7 +43,7 @@ const historySchema = z.object({
 type SearchForm = z.infer<typeof historySchema>;
 // استخراج شکل تایپ اسکریپتی و تعریف تایپ برای آن برای اعتبارسنجی و تایپ هماهنگ.
 
-function HistoryPage() {
+const HistoryPage = () => {
   const { fetchHistories, history, isLoading, isError } = useHistory();
   // get history from server
 
@@ -70,11 +71,7 @@ function HistoryPage() {
       <Header profileId="" />
       {/* state managment */}
       {isLoading && <Loading />}
-      {isError && (
-        <div className="flex h-screen w-full justify-center items-center absolute">
-          خطا در دریافت داده از سرور
-        </div>
-      )}
+      {isError && <ErrorInTakeInfo />}
 
       {/* بعدا درست شود */}
       <Tooltip title="پاک کردن اطلاعات فرم">
@@ -105,8 +102,8 @@ function HistoryPage() {
       </Tooltip>
 
       <FormProvider {...methods}>
-        <form className="flex flex-col items-center justify-center max-w-100 mx-auto">
-          <div className="grid grid-cols-3 p-2 gap-2">
+        <form className="flex flex-col items-center justify-center max-w-175 mx-auto mt-30">
+          <div className="grid grid-cols-3 gap-2 w-full py-2">
             <FormElement
               fieldKey="search_history"
               name="search_history"
@@ -209,6 +206,6 @@ function HistoryPage() {
       </TableContainer>
     </ErrorBoundary>
   );
-}
+};
 
 export default HistoryPage;

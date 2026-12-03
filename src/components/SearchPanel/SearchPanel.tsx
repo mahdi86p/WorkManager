@@ -7,7 +7,7 @@ interface SearchPanel {
   children: ReactNode;
 }
 
-function SearchPanel({ children }: SearchPanel) {
+const SearchPanel = ({ children }: SearchPanel) => {
   const [isHiddenSearchPanel, setIsHiddenSearchPanel] = useState(true);
   // const { } = useTodo();
 

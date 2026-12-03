@@ -1,10 +1,6 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react"
-
-type NoteItem = {
-    id: number;
-    noteId: string,
-    noteMessage: string,
-}
+import { TagTypes } from "../Resource/TagTypes";
+import type { NoteItemType } from "../types/NoteItemTypes";
 
 export const notesApi = createApi({
     reducerPath: "notesApi",
@@ -13,43 +9,43 @@ export const notesApi = createApi({
         baseUrl: "http://localhost:3001"
     }),
 
-    tagTypes: ["Notes"],
+    tagTypes: [TagTypes.Notes],
 
     endpoints: (builder) => ({
         // get all notes by query
-        getNotes: builder.query<NoteItem[], number>({
+        getNotes: builder.query<NoteItemType[], string | undefined>({
             query: (todoId) => `/notes?todoId=${todoId}`,
-            providesTags: ["Notes"]
+            providesTags: [TagTypes.Notes]
         }),
 
         // create note by POST 
-        createNote: builder.mutation<NoteItem, NoteItem>({
+        createNote: builder.mutation<NoteItemType, NoteItemType>({
             query: (note) => ({
                 url: "/notes",
                 method: "POST",
                 body: note
             }),
 
-            invalidatesTags: ["Notes"]
+            invalidatesTags: [TagTypes.Notes]
         }),
 
         // update one note
-        updateNote: builder.mutation<NoteItem, NoteItem>({
+        updateNote: builder.mutation<NoteItemType, NoteItemType>({
             query: (note) => ({
                 url: `notes/${note.id}`,
                 method: "PUT",
                 body: note
             }),
-            invalidatesTags: ["Notes"]
+            invalidatesTags: [TagTypes.Notes]
         }),
 
         // remove note
-        removeNote: builder.mutation<void, string | number>({
+        removeNote: builder.mutation<void, string>({
             query: (id) => ({
                 url: `notes/${id}`,
                 method: "DELETE",
             }),
-            invalidatesTags: ["Notes"]
+            invalidatesTags: [TagTypes.Notes]
         })
     })
 })

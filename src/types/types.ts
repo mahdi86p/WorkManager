@@ -10,9 +10,12 @@ interface TodoItem {
     todo: string;
     status: string;
     description?: string;
-    priority?:string;
+    priority?: string;
     deadLine?: string;
 }
 
 
-export type { HistoryItem , TodoItem }
+export type {
+    HistoryItem,
+    TodoItem
+}

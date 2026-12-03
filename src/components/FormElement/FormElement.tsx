@@ -12,6 +12,7 @@ import {
   type Control,
   useFormContext,
   type FieldValues,
+  type Path,
 } from "react-hook-form";
 
 // types
@@ -28,11 +29,12 @@ type FormElementType<T extends FieldValues> = {
   label: string;
   formClass?: string;
   register?: string;
-  name: string;
+  name: Path<T>;
   control?: Control<T>; // control type ( import from useform )
   error?: boolean;
   helperText?: string;
   fieldKey: string;
+  onKeyUp?: void;
 };
 
 function FormElement<T extends FieldValues>({

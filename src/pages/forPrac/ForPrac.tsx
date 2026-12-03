@@ -4,10 +4,12 @@ import { useState } from "react";
 import { FormProvider } from "react-hook-form";
 import { useForm } from "react-hook-form";
 
-function ForPracPage() {
-  const [selectedUsers, setSelectedUsers] = useState<Array<string> | null>([]);
+type PracticeForm = { kl: string };
 
-  const methods = useForm<FormData>({
+const ForPracPage = () => {
+  const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
+
+  const methods = useForm<PracticeForm>({
     defaultValues: {
       kl: "value",
     },
@@ -18,7 +20,7 @@ function ForPracPage() {
       <FormProvider {...methods}>
         <AsyncAutoComplete
           onUserSelect={(name: string) => {
-            setSelectedUsers([...selectedUsers, name]);
+            setSelectedUsers((users) => [...users, name]);
           }}
         />
 
@@ -33,9 +35,9 @@ function ForPracPage() {
 
       {selectedUsers && (
         <div>
-          {selectedUsers.map((selectedUser: any) => {
-            return <li>{selectedUser}</li>;
-          })}
+          {selectedUsers.map((selectedUser, index) => (
+            <li key={`${selectedUser}-${index}`}>{selectedUser}</li>
+          ))}
         </div>
       )}
     </div>

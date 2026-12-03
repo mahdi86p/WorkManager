@@ -1,16 +1,14 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Close, Search } from "@mui/icons-material";
 import { Button, Tooltip } from "@mui/material";
+import { useFormContext } from "react-hook-form";
 import FormElement from "../FormElement/FormElement";
-import useTodo from "../../hooks/todo/useTodo";
+import { useLazySearchTodosQuery } from "../../services/todosApi";
 
-interface SearchPanel {
-  children: ReactNode;
-}
-
-function HomeSearchPanel({ children }: SearchPanel) {
+const HomeSearchPanel = () => {
   const [isHiddenSearchPanel, setIsHiddenSearchPanel] = useState(true);
-  const {  } = useTodo();
+  const { watch } = useFormContext<{ todo: string }>();
+  const [searchTodos] = useLazySearchTodosQuery();
 
   function handleCloseSearchPanel() {
     setIsHiddenSearchPanel(true);
@@ -21,7 +19,8 @@ function HomeSearchPanel({ children }: SearchPanel) {
   }
 
   function handleSearch() {
-    useLazySearchTodosQuery()
+    const query = watch("todo").trim();
+    if (query) void searchTodos(query);
     handleCloseSearchPanel();
   }
 

@@ -17,7 +17,7 @@ export const profileApi = createApi({
             providesTags: [TagTypes.Profile]
         }),
 
-        createProfile: builder.mutation({
+        createProfile: builder.mutation<UsersModel , UsersModel>({
             query: (person) => ({
                 url: "profiles",
                 method: "POST",

@@ -12,21 +12,21 @@ export const todosApi = createApi({
     tagTypes: [TagTypes.Todos],
 
     endpoints: (builder) => ({
-        getTodo: builder.query({
+        getTodo: builder.query<TodoItem, string | undefined>({
             query: (id) => `/todos/${id}`,
         }),
 
         // get all todos by query
-        getTodos: builder.query({
+        getTodos: builder.query<TodoItem[], unknown>({
             query: () => "/todos",
             providesTags: [TagTypes.Todos],
         }),
 
-        searchTodos: builder.query({
+        searchTodos: builder.query<TodoItem[], string>({
             query: (text) => `/todos?q=${text}`,
         }),
 
-        createTodo: builder.mutation({
+        createTodo: builder.mutation<TodoItem, TodoItem>({
             query: (todo) => ({
                 url: "todos",
                 method: "POST",
@@ -42,14 +42,14 @@ export const todosApi = createApi({
             query: (todo) => ({
                 url: `todos/${todo.id}`,
                 method: "PUT",
-                body: todo,
+                body: todo
             }),
 
             invalidatesTags: [TagTypes.Todos]
             // باطل کردن برچسب برای گرفتن مجدد داده ها
         }),
 
-        deleteTodo: builder.mutation({
+        deleteTodo: builder.mutation<TodoItem, string>({
             query: (id) => ({
                 url: `todos/${id}`,
                 method: "DELETE"

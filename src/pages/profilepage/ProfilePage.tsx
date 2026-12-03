@@ -11,15 +11,26 @@ import { Avatar, ButtonBase, Button } from "@mui/material";
 import FormElement from "../../components/FormElement/FormElement";
 import { useParams } from "react-router";
 import Header from "../../components/Header/Header";
+import ErrorInTakeInfo from "../../components/ErrorInTakeInfo/ErrorInTakeInfo";
 
 type EditableField = "name" | "gmail" | "password" | "password2" | null;
+type ProfileType = {
+  userImage: string | null;
+  userName: string;
+  userGmail: string;
+  userPassword: number;
+  userGender: string;
+  userAge: number;
+  userPassword2: number;
+  userId: number;
+};
 
-function ProfilePage() {
+const ProfilePage = () => {
   const [editField, setEditField] = useState<EditableField>(null);
   const [updateProfile, { isLoading: isLoadingUpdateProfile }] =
     useUpdateProfileMutation();
   const params = useParams();
-  const [profile, setProfile] = useState<any>();
+  const [profile, setProfile] = useState<null | ProfileType>();
 
   const {
     data: user,
@@ -41,7 +52,7 @@ function ProfilePage() {
   async function submitEditProfile(values: FieldValues) {
     const profile = user?.[0];
 
-    setProfile(profile)
+    setProfile(profile);
 
     if (!profile) return;
 
@@ -68,17 +79,12 @@ function ProfilePage() {
 
     if (!profile) return;
 
-    console.log(profile);
-
     reset({
       userName: profile.userName ?? "",
       userGmail: profile.userGmail ?? "",
       userPassword: String(profile.userPassword ?? ""),
       userPassword2: String(profile.userPassword2 ?? ""),
     });
-
-    console.log(user.length);
-    console.log(user);
   }, [user, reset]);
 
   return (
@@ -87,8 +93,8 @@ function ProfilePage() {
       <Header profileId={profile?.userId} />
       <FormProvider {...methods}>
         {isLoading && <Loading />}
-        {isError && <div>Error detect</div>}
-        {!user && !isLoading && <h1>کاربری با این اطلاعات پیدا نشد!</h1>}
+        {isError && <ErrorInTakeInfo />}
+        {!user && !isLoading && <ErrorInTakeInfo />}
         {user && !isLoading && (
           <div className="flex justify-center flex-col gap-3 max-w-120 mx-auto my-5 shadow-md p-10">
             <ButtonBase
@@ -198,6 +204,6 @@ function ProfilePage() {
       </FormProvider>
     </ErrorBoundary>
   );
-}
+};
 
 export default ProfilePage;

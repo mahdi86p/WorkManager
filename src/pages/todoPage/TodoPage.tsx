@@ -1,5 +1,5 @@
 // Managment Single Todo Page
-
+import type { NoteItemType } from "../../types/NoteItemTypes";
 import { useParams } from "react-router";
 import ErrorBoundary from "../../components/ErrorBoundary/ErrorBoundary";
 import Header from "../../components/Header/Header";
@@ -23,8 +23,6 @@ import {
 } from "../../services/notesApi";
 import { useGetTodoQuery } from "../../services/todosApi";
 
-import Delete from "@mui/icons-material/Delete";
-import Edit from "@mui/icons-material/Edit";
 import Loading from "../../components/Loading/Loading";
 import Chip from "@mui/material/Chip";
 import { Typography } from "@mui/material";
@@ -34,6 +32,9 @@ import BasicModal from "../../components/Modal/Modal";
 import { useState } from "react";
 import { toast } from "sonner";
 import Toast from "../../components/Toast/Toast";
+import ErrorInTakeInfo from "../../components/ErrorInTakeInfo/ErrorInTakeInfo";
+import TodoItem from "../../components/TodoItem/TodoItem";
+import NoteItem from "../../components/NoteItem/NoteItem";
 
 const commentSchema = z.object({
   note: z
@@ -50,37 +51,26 @@ enum Modal {
   Delete = "Delete",
 }
 
-type NoteForm = z.infer<typeof commentSchema>;
+export type NoteForm = z.infer<typeof commentSchema>;
 
-type NoteItem = {
-  id: number;
-  todoId: string;
-  noteId: string;
-  noteMessage: string;
-  createdAt?: string;
-  updatedAt?: string;
-  provity?: string;
-};
-
-function TodoPage() {
+const TodoPage = () => {
   const { todoId } = useParams();
-
-  console.log(todoId);
 
   const {
     data: notes,
     isLoading: notesLoading,
     isError: notesError,
   } = useGetNotesQuery(todoId, { skip: !todoId });
+
   const {
     data: todo,
     isLoading: todoLoading,
     isError: todosError,
-  } = useGetTodoQuery(todoId);
+  } = useGetTodoQuery(todoId, { skip: !todoId });
 
   const [createHistory] = useCreateHistoryMutation();
   const [createNote] = useCreateNoteMutation();
-  const [deleteNote] = useRemoveNoteMutation();
+  const [removeNote] = useRemoveNoteMutation();
   const [updateNote] = useUpdateNoteMutation();
 
   const [openDeleteNoteModal, setOpenDeleteNoteModal] = useState(false);
@@ -88,10 +78,9 @@ function TodoPage() {
 
   const [deleteNoteName, setDeletedNoteName] = useState("");
 
-  const [deleteNoteId, setDeleteNoteId] = useState<number | null>(null);
-  const [editNoteId, setEditNoteId] = useState<number | null>(null);
+  const [deleteNoteId, setDeleteNoteId] = useState<string | null>(null);
 
-  const [selectedNote, setSelectedNote] = useState<NoteItem | null>(null);
+  const [selectedNote, setSelectedNote] = useState<NoteItemType | null>(null);
 
   const methods = useForm<NoteForm>({
     resolver: zodResolver(commentSchema),
@@ -112,7 +101,7 @@ function TodoPage() {
   async function putNewNote(data: NoteForm) {
     const randomNumber = crypto.randomUUID();
 
-    const newNote: NoteItem = {
+    const newNote: NoteItemType = {
       id: randomNumber,
       todoId: todoId!,
       noteId: randomNumber,
@@ -137,9 +126,9 @@ function TodoPage() {
   }
 
   async function removeNoteFuction() {
-    if (!deleteNoteId) return;
+    if (deleteNoteId === null) return;
 
-    await deleteNote(deleteNoteId!).unwrap();
+    await removeNote(deleteNoteId).unwrap();
     await saveHistory(
       `یادداشت ${deleteNoteName} با شناسه ${deleteNoteId} حذف شد`,
       "remove",
@@ -159,7 +148,7 @@ function TodoPage() {
     closeEditNoteModal();
   }
 
-  function handleOpenModal(modal: Modal) {
+  const handleOpenModal = (modal: Modal) => {
     switch (modal) {
       case Modal.Edit:
         setOpenEditNoteModal(true);
@@ -171,7 +160,7 @@ function TodoPage() {
         console.error("Error : This modal is undefind");
         break;
     }
-  }
+  };
 
   function closeDeleteNoteModal() {
     setOpenDeleteNoteModal(false);
@@ -189,39 +178,37 @@ function TodoPage() {
         <Toast />
 
         {(todoLoading || notesLoading) && <Loading />}
-        {todosError && (
-          <div className="flex items-center justify-center">
-            تودوی مورد نظر شما پیدا نشد
-          </div>
-        )}
+        {todosError && <ErrorInTakeInfo />}
         {!todoLoading && todo && (
           <>
             <div className="flex flex-col gap-5 p-5 justify-center mt-10 w-100 mx-auto rounded-md shadow-md">
-              <div className="flex flex-col gap-1">
-                <h3 className="text-md font-bold">آیدی</h3>
-                <h3 className="text-sm">{todo?.id}</h3>
-              </div>
+              <TodoItem
+                header="آیدی"
+                headerClassName="text-md font-bold"
+                description={todo?.id}
+                descriptionClassName="text-sm"
+              />
 
-              <div className="flex flex-col gap-1">
-                <h3 className="text-md font-bold">تودو</h3>
-                <h3 className="text-sm">{todo?.todo}</h3>
-              </div>
+              <TodoItem
+                header="تودو"
+                headerClassName="text-md font-bold"
+                description={todo?.todo}
+                descriptionClassName="text-sm"
+              />
 
-              <div className="flex flex-col gap-1">
-                <h3 className="text-md font-bold">وضعیت</h3>
-                <h3
-                  className={`text-sm ${todo?.status == Resource.UNDTERMINED ? "text-gray-500" : Resource.PENDING ? "text-red-500" : Resource.IN_PROGRESS ? "text-green-500" : Resource.DONE ? "text-green-600" : Resource.COMPLETED ? "text-gray-600" : ""}`}
-                >
-                  {todo?.status}
-                </h3>
-              </div>
+              <TodoItem
+                header="وضعیت"
+                headerClassName="text-md font-bold"
+                description={todo?.status}
+                descriptionClassName={`text-sm ${todo?.status == Resource.UNDTERMINED ? "text-gray-500" : todo?.status == Resource.PENDING ? "text-red-500" : todo?.status == Resource.IN_PROGRESS ? "text-green-500" : todo?.status == Resource.DONE ? "text-green-600" : todo?.status == Resource.COMPLETED ? "text-gray-600" : ""}`}
+              />
 
-              <div className="flex flex-col gap-1">
-                <h3 className="text-md font-bold">توضیحات</h3>
-                <h3 className="text-sm">
-                  {todo?.description || "فاقد توضیحات"}
-                </h3>
-              </div>
+              <TodoItem
+                header="توضیحات"
+                headerClassName="text-md font-bold"
+                description={todo?.description || "فاقد توضیحات"}
+                descriptionClassName={"text-sm"}
+              />
 
               {todo?.priority && (
                 <Tooltip title={"اولویت"}>
@@ -230,57 +217,64 @@ function TodoPage() {
               )}
             </div>
 
-            <div className="mx-10 my-25 shadow-sm p-5 rounded-md min-h-[300px]">
+            <div className="mx-10 my-25 shadow-sm p-5 rounded-md min-h-75">
               <h3 className="font-bold text-xl text-center">
                 یادداشت ها ({notes?.length || 0})
               </h3>
               <div className="flex flex-col gap-2">
-                {notes?.length ? (
+                {notesError ? (
+                  <ErrorInTakeInfo />
+                ) : notes?.length ? (
                   notes.map((note) => (
-                    <div
-                      className={`flex justify-between items-center p-2 rounded-md hover:bg-gray-50 transition-all`}
-                      key={note.noteId}
-                    >
-                      <div>{note.noteMessage}</div>
-                      <div>
-                        <Tooltip title="حذف یادداشت">
-                          <Delete
-                            sx={{
-                              fontSize: "15px",
-                              color: "gray",
-                              "&:hover": {
-                                color: "red",
-                              },
-                            }}
-                            onClick={() => {
-                              handleOpenModal(Modal.Delete);
-                              setDeletedNoteName(note.noteMessage);
-                              setDeleteNoteId(note.id);
-                            }}
-                          />
-                        </Tooltip>
-
-                        <Tooltip title="ویرایش یادداشت">
-                          <Edit
-                            sx={{
-                              fontSize: "15px",
-                              color: "gray",
-                              "&:hover": {
-                                color: "green",
-                              },
-                            }}
-                            onClick={() => {
-                              handleOpenModal(Modal.Edit);
-                              setEditNoteId(note.id);
-                              setSelectedNote(note);
-                              editForm.reset({
-                                note: note.noteMessage,
-                              });
-                            }}
-                          />
-                        </Tooltip>
-                      </div>
+                    <div key={note.noteId}>
+                      <NoteItem
+                        note={note}
+                        handleOpenModal={handleOpenModal}
+                        setSelectedNoteId={setDeleteNoteId}
+                        setSelectedNote={setSelectedNote}
+                        setDeletedNoteName={setDeletedNoteName}
+                        editForm={editForm}
+                      />
+                      {/* <div>{note.noteMessage}</div> */}
+                      {/* <div>
+                          <Tooltip title="حذف یادداشت">
+                            <Delete
+                              sx={{
+                                fontSize: "15px",
+                                color: "gray",
+                                "&:hover": {
+                                  color: "red",
+                                },
+                              }}
+                              onClick={() => {
+                                handleOpenModal(Modal.Delete);
+                                setDeletedNoteName(note.noteMessage);
+                                setDeleteNoteId(note.id);
+                              }}
+                            />
+                          </Tooltip>
+  
+                          <Tooltip title="ویرایش یادداشت">
+                            <Edit
+                              sx={{
+                                fontSize: "15px",
+                                color: "gray",
+                                "&:hover": {
+                                  color: "green",
+                                },
+                              }}
+                              onClick={() => {
+                                handleOpenModal(Modal.Edit);
+                                setEditNoteId(note.id);
+                                setSelectedNote(note);
+                                editForm.reset({
+                                  note: note.noteMessage,
+                                });
+                              }}
+                            />
+                          </Tooltip> */}
                     </div>
+                    // </div>
                   ))
                 ) : (
                   <h1 className="flex h-50 justify-center items-center">
@@ -303,12 +297,11 @@ function TodoPage() {
               <Button
                 onClick={handleSubmit(putNewNote)}
                 color="info"
+                variant="contained"
                 sx={{
-                  border: "1px solid",
                   width: "180px",
                   padding: "15px",
                   margin: "3px",
-                  background: "white",
                 }}
                 endIcon={<AddIcon />}
                 type="submit"
@@ -364,6 +357,6 @@ function TodoPage() {
       </FormProvider>
     </ErrorBoundary>
   );
-}
+};
 
 export default TodoPage;

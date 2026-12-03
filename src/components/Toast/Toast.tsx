@@ -1,6 +1,6 @@
 import { Toaster } from "sonner"
 
-function Toast() {
+const Toast = () => {
     return (
         <Toaster>
         </Toaster>

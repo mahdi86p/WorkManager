@@ -1,6 +1,6 @@
 // handle crash in render camponents
 
-function CrashInRender() {
+const CrashInRender = () => {
     throw new Error("Crash in render");
 }
 

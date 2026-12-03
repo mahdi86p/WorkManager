@@ -11,10 +11,10 @@ type User = {
 };
 
 type AutocompleteProps = {
-  onUserSelect : any;
+  onUserSelect: (userName: string) => void;
 }
 
-function AsyncAutoComplete({ onUserSelect } : AutocompleteProps){
+const AsyncAutoComplete = ({ onUserSelect } : AutocompleteProps) => {
   // managment state
   const [open, setOpen] = useState(false);
   const [options, setOptions] = useState<string[]>([]);
@@ -31,11 +31,10 @@ function AsyncAutoComplete({ onUserSelect } : AutocompleteProps){
     const controller = new AbortController();
     let active = true;
 
-    setLoading(true);
-
     // fetchUsers
     const fetchUsers = async () => {
       try {
+        setLoading(true);
         const response = await fetch(
           "http://localhost:3001/profiles",
           {
@@ -50,8 +49,6 @@ function AsyncAutoComplete({ onUserSelect } : AutocompleteProps){
         }
 
         const data: User[] = await response.json();
-
-        console.log("data : ", data)
 
         if (active) {
           setOptions(data.map((user) => user.userName));
@@ -91,7 +88,7 @@ function AsyncAutoComplete({ onUserSelect } : AutocompleteProps){
       options={options}
       loading={loading}
       loadingText="در حال بارگذاری..."
-      onChange={(event, value) => {
+      onChange={(_event, value) => {
         if (!value)
           return
         onUserSelect(value)
